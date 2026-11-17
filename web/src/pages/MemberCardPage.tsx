@@ -19,10 +19,6 @@ import { useCopy, useContextMenus, type ContextMenuItem } from "../components/Co
 import { CopyIcon } from "../components/ContextMenuIcons";
 import { LogoMark } from "../components/Logo";
 import { PageHeader } from "../components/PageHeader";
-import { useToast } from "../components/Toast";
-import { Toggle } from "../components/Toggle";
-import { disableNfcCard, enableNfcCard, getNfcCard } from "../lib/api";
-import { clientBridge } from "../lib/client";
 import { errorMessage } from "../lib/http";
 import { useAuth } from "../lib/session";
 
@@ -61,63 +57,8 @@ function ContactlessIcon(): ReactNode {
   );
 }
 
-/** NFC 卡片：开启后别人贴一贴手机就能读到卡面上的脱敏信息 */
-function NfcPanel(): ReactNode {
-  const toast = useToast();
-  const [enabled, setEnabled] = useState(false);
-  const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    let alive = true;
-    void getNfcCard()
-      .then((next) => {
-        if (alive) setEnabled(next.enabled);
-      })
-      .catch(() => {
-        if (alive) setEnabled(false);
-      });
-    return () => {
-      alive = false;
-    };
-  }, []);
-
-  const toggle = async (next: boolean): Promise<void> => {
-    if (busy) return;
-    setBusy(true);
-    try {
-      const result = next ? await enableNfcCard() : await disableNfcCard();
-      setEnabled(result.enabled);
-      toast.success(next ? "NFC 卡片已开启" : "NFC 卡片已关闭");
-      // 客户端里立刻让外壳重新拉一次卡片链接，不用等它自己的定时同步
-      clientBridge()?.refreshNfc();
-    } catch (cause) {
-      toast.error(errorMessage(cause));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <section className="mx-auto w-full max-w-[400px] rounded-2xl border border-line/70 bg-surface px-4 py-3.5">
-      <div className="flex items-center justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-[13.5px] font-medium">NFC 卡片</p>
-          <p className="mt-1 text-[11.5px] leading-relaxed text-muted">
-            {enabled
-              ? "别人用手机贴一贴这台手机，就能读到卡面上的脱敏信息。"
-              : "开启后，别人用手机贴一贴这台手机就能读到这张卡片。"}
-          </p>
-        </div>
-        <Toggle checked={enabled} disabled={busy} label="开启 NFC 卡片" onChange={(next) => void toggle(next)} />
-      </div>
-    </section>
-  );
-}
-
 export function MemberCardPage(): ReactNode {
   const { me } = useAuth();
-  // NFC 卡片的开启 / 更换 / 关闭只在客户端内提供，浏览器里不暴露这个开关
-  const client = clientBridge();
   const cardRef = useRef<HTMLDivElement | null>(null);
   const dragging = useRef(false);
   const origin = useRef({ x: 0, y: 0 });
@@ -327,7 +268,6 @@ export function MemberCardPage(): ReactNode {
           />
         </div>
 
-        {client ? <NfcPanel /> : null}
       </main>
     </div>
   );

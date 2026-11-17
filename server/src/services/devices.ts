@@ -55,10 +55,6 @@ export function describeUserAgent(raw: string | null): DeviceDescriptor {
     return { deviceName: "未知设备", deviceType: "other", os: "未知系统", browser: "未知客户端" };
   }
   const browser = describeBrowser(userAgent);
-  // 安卓客户端（WebView 壳）会在 User-Agent 里带上 GzspayApp/x.y，设备列表里统一显示为「客户端」
-  if (/GzspayApp\//i.test(userAgent)) {
-    return { deviceName: "gzspay 客户端", deviceType: "mobile", os: "Android", browser: "客户端" };
-  }
   if (/iPhone/i.test(userAgent)) {
     return { deviceName: "iPhone", deviceType: "mobile", os: "iOS", browser };
   }

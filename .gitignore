@@ -26,21 +26,8 @@ logs/
 *.log
 npm-debug.log*
 
-# 安卓客户端构建产物（源码在 android/，只忽略产物与本机配置）
-android/build/
-android/app/build/
-android/.gradle/
-android/local.properties
-android/.cxx/
-android/keystore/
-android/keystore.properties
-# Firebase 客户端配置（含本机项目标识）与服务账号私钥（绝不入库）
-android/app/google-services.json
+# Firebase 服务账号私钥（绝不入库）
 *firebase-adminsdk*.json
-*.apk
-*.aab
-*.jks
-*.keystore
 
 # 编辑器与系统
 .DS_Store

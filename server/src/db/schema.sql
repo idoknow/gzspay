@@ -21,7 +21,6 @@ CREATE TABLE IF NOT EXISTS users (
   email_verified INTEGER NOT NULL DEFAULT 0,
   card_no TEXT UNIQUE,
   avatar_url TEXT,
-  nfc_token TEXT,                             -- NFC 卡片公开链接的令牌（可随时更换）
   payment_pwd_hash TEXT,
   payment_fail_count INTEGER NOT NULL DEFAULT 0,
   payment_fail_window_start TEXT,
@@ -464,13 +463,3 @@ CREATE TABLE IF NOT EXISTS app_config (
   value TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );
-
--- FCM 设备令牌：同一账号可有多台设备，客户端登录后注册，退出时注销
-CREATE TABLE IF NOT EXISTS push_tokens (
-  token TEXT PRIMARY KEY,
-  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  platform TEXT NOT NULL DEFAULT 'android',
-  created_at TEXT NOT NULL,
-  updated_at TEXT NOT NULL
-);
-CREATE INDEX IF NOT EXISTS idx_push_tokens_user ON push_tokens(user_id);

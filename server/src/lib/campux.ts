@@ -36,24 +36,36 @@ function authorizeEndpoint(): string {
 }
 
 /**
- * 服务端直连校园墙时用的地址：默认与 CAMPUX_BASE_URL 相同，
- * 配置了 CAMPUX_INTERNAL_BASE_URL（内网/集群内地址）时优先用它。
+ * 服务端直连校园墙时依次尝试的地址：配置了 CAMPUX_INTERNAL_BASE_URL
+ * （内网/集群内地址）时先用它，网络层失败再回退到 CAMPUX_BASE_URL。
  * 浏览器跳转的授权地址仍走 baseUrl，保证用户能打开。
  */
-function serverBaseUrl(): string {
-  return config.campux.internalBaseUrl || config.campux.baseUrl;
+function serverBaseUrls(): string[] {
+  const bases = [config.campux.internalBaseUrl, config.campux.baseUrl]
+    .map((value) => value.replace(/\/+$/, ""))
+    .filter((value) => value.length > 0);
+  return [...new Set(bases)];
 }
 
-function tokenEndpoint(): string {
-  return `${serverBaseUrl()}/oauth/token`;
-}
-
-function userinfoEndpoint(): string {
-  return `${serverBaseUrl()}/oauth/userinfo`;
-}
-
-function revokeEndpoint(): string {
-  return `${serverBaseUrl()}/oauth/revoke`;
+/**
+ * 按顺序尝试各个校园墙地址，直到拿到 HTTP 响应为止。
+ * fetch 抛错说明这个地址不可用（DNS、连接被拒、证书不匹配等），换下一个；
+ * 只要对方返回了响应（哪怕是 4xx），就直接返回给调用方判断状态码。
+ *
+ * 这样内网地址临时不可用时登录不会整体失败，也避免把「连不上」错报给用户。
+ */
+async function requestCampux(path: string, init: RequestInit): Promise<Response> {
+  const bases = serverBaseUrls();
+  let lastError: unknown = null;
+  for (const base of bases) {
+    try {
+      return await fetch(`${base}${path}`, init);
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  const reason = lastError instanceof Error ? lastError.message : String(lastError);
+  throw new Error(`校园墙地址均不可达（${bases.join("、")}）：${reason}`);
 }
 
 export function oauthRedirectUri(): string {
@@ -162,8 +174,8 @@ interface TokenResponse {
   scope?: string;
 }
 
-async function postForm(url: string, form: Record<string, string>): Promise<Response> {
-  return fetch(url, {
+async function postForm(path: string, form: Record<string, string>): Promise<Response> {
+  return requestCampux(path, {
     method: "POST",
     headers: {
       "Content-Type": "application/x-www-form-urlencoded",
@@ -184,7 +196,7 @@ async function exchangeCode(code: string, codeVerifier: string): Promise<TokenRe
   };
   let response: Response;
   try {
-    response = await postForm(tokenEndpoint(), form);
+    response = await postForm("/oauth/token", form);
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
     writeSystemError({ scope: "campux", message: `校园墙 token 请求失败：${reason}` });
@@ -204,7 +216,7 @@ async function exchangeCode(code: string, codeVerifier: string): Promise<TokenRe
 async function fetchUserinfo(accessToken: string): Promise<Record<string, unknown>> {
   let response: Response;
   try {
-    response = await fetch(userinfoEndpoint(), {
+    response = await requestCampux("/oauth/userinfo", {
       headers: { Authorization: `Bearer ${accessToken}`, Accept: "application/json" },
     });
   } catch (error) {
@@ -229,7 +241,7 @@ async function safeText(response: Response): Promise<string> {
 /** 作废校园墙令牌：gzspay 不保存令牌 */
 export function revokeCampuxToken(accessToken: string): void {
   if (!isCampuxConfigured()) return;
-  void postForm(revokeEndpoint(), {
+  void postForm("/oauth/revoke", {
     token: accessToken,
     token_type_hint: "access_token",
     client_id: config.campux.clientId,

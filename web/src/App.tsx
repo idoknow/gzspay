@@ -9,7 +9,6 @@ import { LoadingBlock, PageLoading } from "./components/Loading";
 import { PaymentRequestDialog } from "./components/PaymentRequestDialog";
 import { DevtoolsShield, PrivacyGuard, PrivacyModeBanner, PrivacyModePrompt, PrivacySessionGuard } from "./components/PrivacyMode";
 import { getSetupStatus } from "./lib/api";
-import { usePushRegistration } from "./lib/push";
 import { AuthProvider, useAuth } from "./lib/session";
 import type { SessionResponse, SetupStatus } from "./lib/types";
 import { BootPage } from "./pages/BootPage";
@@ -36,14 +35,12 @@ const AboutPage = lazyPage(() => import("./pages/AboutPage"), "AboutPage");
 const AnnouncementDetailPage = lazyPage(() => import("./pages/AnnouncementDetailPage"), "AnnouncementDetailPage");
 const AnnouncementsPage = lazyPage(() => import("./pages/AnnouncementsPage"), "AnnouncementsPage");
 const ChangePasswordPage = lazyPage(() => import("./pages/ChangePasswordPage"), "ChangePasswordPage");
-const AppLockPage = lazyPage(() => import("./pages/AppLockPage"), "AppLockPage");
 const CollectPage = lazyPage(() => import("./pages/CollectPage"), "CollectPage");
 const DevicesPage = lazyPage(() => import("./pages/DevicesPage"), "DevicesPage");
 const DynamicCodePage = lazyPage(() => import("./pages/DynamicCodePage"), "DynamicCodePage");
 const GuidePage = lazyPage(() => import("./pages/GuidePage"), "GuidePage");
 const MePage = lazyPage(() => import("./pages/MePage"), "MePage");
 const MemberCardPage = lazyPage(() => import("./pages/MemberCardPage"), "MemberCardPage");
-const NfcCardPage = lazyPage(() => import("./pages/NfcCardPage"), "NfcCardPage");
 const MerchantPage = lazyPage(() => import("./pages/MerchantPage"), "MerchantPage");
 const MerchantCollectPage = lazyPage(() => import("./pages/MerchantCollectPage"), "MerchantCollectPage");
 const MerchantRegisterPage = lazyPage(() => import("./pages/MerchantRegisterPage"), "MerchantRegisterPage");
@@ -51,7 +48,6 @@ const OnboardingPage = lazyPage(() => import("./pages/OnboardingPage"), "Onboard
 const OrderDetailPage = lazyPage(() => import("./pages/OrderDetailPage"), "OrderDetailPage");
 const OrderPrintPage = lazyPage(() => import("./pages/OrderPrintPage"), "OrderPrintPage");
 const PayPage = lazyPage(() => import("./pages/PayPage"), "PayPage");
-const PermissionsPage = lazyPage(() => import("./pages/PermissionsPage"), "PermissionsPage");
 const ProductsPage = lazyPage(() => import("./pages/ProductsPage"), "ProductsPage");
 const ProfilePage = lazyPage(() => import("./pages/ProfilePage"), "ProfilePage");
 const SettingsPage = lazyPage(() => import("./pages/SettingsPage"), "SettingsPage");
@@ -168,14 +164,6 @@ const router = createBrowserRouter([
     ),
   },
   {
-    path: "/nfc/:token",
-    element: (
-      <PageSuspense>
-        <NfcCardPage />
-      </PageSuspense>
-    ),
-  },
-  {
     path: "/onboarding",
     element: (
       <OnboardingGate>
@@ -201,8 +189,6 @@ const router = createBrowserRouter([
       { path: "/me/stats", element: <StatsPage /> },
       { path: "/me/profile", element: <PrivacyGuard title="个人信息"><ProfilePage /></PrivacyGuard> },
       { path: "/me/card", element: <PrivacyGuard title="我的卡片" description="隐私模式下不展示个人信息卡片。"><MemberCardPage /></PrivacyGuard> },
-      { path: "/me/app-lock", element: <AppLockPage /> },
-      { path: "/me/permissions", element: <PermissionsPage /> },
       { path: "/me/password", element: <ChangePasswordPage /> },
       { path: "/me/settings", element: <SettingsPage /> },
       { path: "/me/devices", element: <PrivacyGuard title="登录设备管理" description="隐私模式下不展示登录设备。"><DevicesPage /></PrivacyGuard> },
@@ -221,7 +207,6 @@ const router = createBrowserRouter([
 
 export function App(): ReactNode {
   const [session, setSession] = useState<SessionResponse | null>(null);
-  usePushRegistration(Boolean(session));
   const [setup, setSetup] = useState<SetupStatus | null>(null);
   /** 初始化状态是否已检查完成（请求失败也算完成，避免卡在加载态） */
   const [setupSettled, setSetupSettled] = useState(false);

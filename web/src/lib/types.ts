@@ -699,19 +699,3 @@ export interface BillImport {
 export interface BillImportDetail extends BillImport {
   transactions: BillTransaction[];
 }
-
-/** NFC 卡片：别人贴一贴读到的公开信息 */
-export interface NfcCard {
-  displayName: string;
-  avatarUrl: string | null;
-  studentNoMasked: string;
-  cardNoMasked: string;
-  merchant: boolean;
-}
-
-/** 自己这张 NFC 卡片的状态 */
-export interface NfcCardState {
-  enabled: boolean;
-  url: string | null;
-  token: string | null;
-}
