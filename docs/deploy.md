@@ -33,7 +33,7 @@ npm test                # 可选：运行接口测试
 | `APP_BASE_URL` / `PUBLIC_BASE_URL` | 站点对外地址，如 `https://pay.example.com`（用于 OAuth 回调与 CSRF 同源校验） |
 | `SESSION_SECRET` | 会话哈希密钥，至少 32 位随机字符串，务必更换默认值 |
 | `CAMPUX_BASE_URL` | 校园墙地址，如 `https://campux.example.com` |
-| `CAMPUX_INTERNAL_BASE_URL` | 可选。服务端调用校园墙 token / userinfo / revoke 时使用的地址，留空则与 `CAMPUX_BASE_URL` 相同；容器或内网部署无法直连校园墙公网入口时填内网地址（如 `http://campux-admin.campux.svc.cluster.local:8989`），浏览器跳转仍走 `CAMPUX_BASE_URL` |
+| `CAMPUX_INTERNAL_BASE_URL` | 可选。服务端调用校园墙 token / userinfo / revoke 时**优先**使用的地址，留空则与 `CAMPUX_BASE_URL` 相同；容器或内网部署无法直连校园墙公网入口时填内网地址（如 `http://campux-admin.campux.svc.cluster.local:8989`）。网络层失败（DNS、连接被拒、证书）时会自动回退到 `CAMPUX_BASE_URL`，只有两个地址都连不上才报错；浏览器跳转始终走 `CAMPUX_BASE_URL` |
 | `CAMPUX_CLIENT_ID` / `CAMPUX_CLIENT_SECRET` | 校园墙后台新建应用后获得（Secret 只放服务端） |
 | `CAMPUX_TENANT_ID` | 可选，用于校验返回的用户属于校园墙 |
 | `RESEND_API_KEY` / `MAIL_FROM_ADDRESS` / `MAIL_FROM_NAME` | 推荐。Resend HTTP API 发信：配置 API Key 后优先使用 Resend，发件域名（如 `mail.idoknow.top`）需先在 Resend 后台验证；`MAIL_FROM_NAME` 留空时用站点品牌名 |
