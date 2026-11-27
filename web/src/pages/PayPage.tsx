@@ -1102,7 +1102,7 @@ export function PayPage(): ReactNode {
                 </section>
 
                 <p className="px-1 text-center text-[11px] leading-relaxed text-muted">
-                  请核对收款方；资金不经过 gzspay。
+                  请核对收款方信息。
                 </p>
 
                 <button
@@ -1292,7 +1292,7 @@ export function PayPage(): ReactNode {
                 </section>
 
                 <p className="px-1 text-center text-[11px] leading-relaxed text-muted">
-                  请核对收款方；资金不经过 gzspay。
+                  请核对收款方信息。
                 </p>
               </>
             ) : null}

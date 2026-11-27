@@ -141,7 +141,6 @@ export function DynamicCodePage(): ReactNode {
             <li>· 他人扫此码可向你付款，收款需先开通商家收款。</li>
             <li>· 商家扫此码可向你发起收款，在你手机上输入密码。</li>
             <li>· 密码只在自己手机上输入，不要告诉任何人。</li>
-            <li>· 资金通过第三方收款码流转，不代收代付。</li>
           </ul>
         </section>
 

@@ -88,7 +88,7 @@ export const DATA_COLLECTION_GROUPS: DataCollectionGroup[] = [
   },
   {
     title: "交易与收款",
-    note: "资金通过商家自己的收款码流转，本服务不接触资金，也不保存你的第三方支付账号与密码。",
+    note: "不保存你的第三方支付账号与密码。",
     items: [
       {
         name: "订单信息（金额、商品、备注、状态、时间线）",

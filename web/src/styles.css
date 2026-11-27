@@ -378,8 +378,11 @@ img {
     @apply flex w-full items-center gap-3 rounded-2xl bg-surface px-4 py-3.5 text-left transition active:bg-surface-2;
   }
   .glass {
-    background: color-mix(in srgb, var(--bg) 76%, transparent);
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
     backdrop-filter: saturate(180%) blur(18px);
+    /* 独立合成层：部分移动浏览器上，吸顶元素叠加 backdrop-filter 时首帧可能不绘制，
+       直到有一次重绘（滚动/点击）才出现；强制提升为合成层可以避免这种空白。 */
+    transform: translateZ(0);
   }
   .fixed-bottom {
     bottom: 0;

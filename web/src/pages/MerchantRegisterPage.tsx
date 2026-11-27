@@ -218,7 +218,7 @@ export function MerchantRegisterPage(): ReactNode {
           </div>
 
           <p className="mt-2 text-[11px] leading-relaxed text-muted">
-            上传清晰完整的收款码截图，识别失败会提示原因；资金不经过 gzspay。
+            上传清晰完整的收款码截图，识别失败会提示原因。
           </p>
         </section>
 

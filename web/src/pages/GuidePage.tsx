@@ -150,7 +150,7 @@ export function GuidePage(): ReactNode {
             回到目录
           </a>
           <span aria-hidden="true">·</span>
-          <span>gzspay · 资金通过第三方收款码流转</span>
+          <span>gzspay</span>
         </div>
         <div className="mt-3 flex justify-center">
           <SiteIcp size="xs" />

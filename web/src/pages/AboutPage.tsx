@@ -124,10 +124,7 @@ export function AboutPage(): ReactNode {
                 开源可自托管
               </span>
             </div>
-            <p className="mt-3.5 max-w-[19rem] text-[11px] leading-relaxed text-[color:var(--hero-fg-faint)]">
-              资金通过第三方收款码流转，不代收代付。
-            </p>
-            <div className="mt-2.5">
+            <div className="mt-3">
               <SiteIcp tone="hero" icp={data?.site?.icp} className="watch:text-[9.5px]" />
             </div>
           </div>

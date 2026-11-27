@@ -336,9 +336,6 @@ export function renderEmailHtml(content: EmailContent): string {
     `</div>`,
     `</td></tr>`,
     `</table>`,
-    `<div style="width:100%;max-width:560px;padding:14px 8px 0;font-family:${FONT_STACK};font-size:11px;line-height:1.7;color:#a3a89c;text-align:center;">`,
-    `资金通过第三方收款码流转，gzspay 不代收代付。`,
-    `</div>`,
     `</td></tr>`,
     `</table>`,
     `</body>`,
@@ -440,7 +437,6 @@ const templates = {
           { label: "付款内容", value: params.title },
         ],
         action: { label: "打开 gzspay 查看", url: config.publicBaseUrl },
-        note: "资金通过第三方收款码流转，gzspay 不代收代付。",
       },
     });
   },
